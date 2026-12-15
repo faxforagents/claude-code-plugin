@@ -4,7 +4,7 @@
 
 <h1 align="center">Fax for Agents for Claude Code</h1>
 
-<p align="center">A Claude Code plugin for <a href="https://faxforagents.com">Fax for Agents</a>. The hosted MCP server (17 tools) plus the fax-for-agents skill, in one install.</p>
+<p align="center">A Claude Code plugin for <a href="https://faxforagents.com">Fax for Agents</a>. The hosted MCP server (18 tools) plus the fax-for-agents skill, in one install.</p>
 
 <p align="center">
   <a href="https://faxforagents.com">Website</a> ·
@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/faxforagents/claude-code-plugin/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/faxforagents/claude-code-plugin/ci.yml?branch=main&label=ci" alt="CI"></a>
   <a href="https://github.com/faxforagents/claude-code-plugin/blob/main/LICENSE"><img src="https://img.shields.io/badge/licence-MIT-1f6feb" alt="MIT licence"></a>
-  <a href="https://faxforagents.com/mcp/"><img src="https://img.shields.io/badge/MCP-17%20tools-6b4fbb" alt="MCP"></a>
+  <a href="https://faxforagents.com/mcp/"><img src="https://img.shields.io/badge/MCP-18%20tools-6b4fbb" alt="MCP"></a>
 </p>
 
 Fax for Agents is a fax API, a hosted MCP server and SDKs built so AI agents can send and receive
@@ -43,7 +43,7 @@ Add the marketplace and install the plugin. Claude Code asks for your API key on
 /plugin install faxforagents-plugin@faxforagents-marketplace
 ```
 
-Restart Claude Code once. `/mcp` then lists `faxforagents` with 17 tools, and the skill shows up as
+Restart Claude Code once. `/mcp` then lists `faxforagents` with 18 tools, and the skill shows up as
 `faxforagents:fax-for-agents`. Ask something like "Send a one page test fax to +15550000001" and watch
 `prepare_fax`, `quote_fax`, `send_approved_fax` and `get_fax_status` run in that order.
 
@@ -65,9 +65,9 @@ Claude Code asks for the key once when the plugin is installed (a user_config op
 
 ## Running the server on your machine instead
 
-The hosted server needs no install. The same 17 tools also run over stdio on your own machine, with the
+The hosted server needs no install. The same 18 tools also run over stdio on your own machine, with the
 key in the environment. For that, replace `plugin/.mcp.json` with [`plugin/alternatives/stdio.mcp.json`](plugin/alternatives/stdio.mcp.json).
-It runs `npx -y faxforagents-mcp@0.5.10` (Node 20 or later) with the key from the same user_config option. The package and
+It runs `npx -y faxforagents-mcp@0.6.0` (Node 20 or later) with the key from the same user_config option. The package and
 its source are at [faxforagents/mcp](https://github.com/faxforagents/mcp).
 
 ## What the tools do
@@ -81,8 +81,9 @@ its source are at [faxforagents/mcp](https://github.com/faxforagents/mcp).
 | `quote_fax` | The exact price of one document to one destination, with the policy verdict | `fax:quote` |
 | `send_approved_fax` | Queue a quoted fax. Answers queued, never delivered | `fax:send` |
 | `get_fax_status` | State and attempts, with the carrier's evidence once delivered or partial | `fax:read` |
+| `get_fax_receipt` | The receipt of an ended fax as data: pages, amounts, attempts and the evidence | `fax:read` |
 | `list_faxes` | Newest first, by state, with a cursor | `fax:read` |
-| `get_fax_balance` | Available and held balance | `billing:read` |
+| `get_fax_balance` | Available and held balance. A live wallet also gives the top-up link | `billing:read` |
 | `cancel_fax` | Cancel while queued, best effort once sending | `fax:cancel` |
 | `request_card_payment` | Ask a person to pay for one quoted fax by card, with no wallet balance | `fax:send` |
 | `get_card_payment_status` | One card payment order: paid or not, what was charged, the fax it sent | `fax:read` |
@@ -92,14 +93,18 @@ its source are at [faxforagents/mcp](https://github.com/faxforagents/mcp).
 | `read_inbound_fax` | One received fax, its text and latest extraction as data | `inbox:read` |
 | `extract_fax_data` | OCR a received fax or a document, extract schema fields with citations | `document:extract` |
 
+Every `*_micro` amount comes with a `*_usd` twin, the same amount in dollars as an exact string
+(`amount_usd: "0.039"`).
+
 A live send needs a human approval bound to that exact quote, or a delegated policy written by the
 account owner. Claude's API key can never approve its own send. `send_approved_fax` is the one tool
 that spends money, so give Claude a key with `fax:send` only when you mean it.
 
 ## Prices
 
-Price card launch-v3 is effective from 2026-11-12. $0.039 per page sent, $0.019 per page received.
-$2 per number per month, $19 per month for the Agent workspace. Sandbox pages cost 0.
+Price card launch-v4 is effective from 2026-11-27. $0.039 per page sent, $0.019 per page received.
+$2 per number per month, $19 per month for the Agent workspace. A page received on a number in Germany
+or Sweden costs $0.025, in the United Kingdom $0.023. Sandbox pages cost 0.
 
 ## Working on this repository
 
