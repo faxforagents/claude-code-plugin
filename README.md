@@ -66,7 +66,25 @@ Claude Code asks for the key once when the plugin is installed (a user_config op
 ## Running the server on your machine instead
 
 The hosted server needs no install. The same 18 tools also run over stdio on your own machine, with the
-key in the environment. For that, replace `plugin/.mcp.json` with [`plugin/alternatives/stdio.mcp.json`](plugin/alternatives/stdio.mcp.json).
+key in the environment. For that, replace the contents of `plugin/.mcp.json` with this:
+
+```json
+{
+  "mcpServers": {
+    "faxforagents": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "faxforagents-mcp@0.6.0"
+      ],
+      "env": {
+        "FAXFORAGENTS_API_KEY": "${user_config.FAXFORAGENTS_API_KEY}"
+      }
+    }
+  }
+}
+```
+
 It runs `npx -y faxforagents-mcp@0.6.0` (Node 20 or later) with the key from the same user_config option. The package and
 its source are at [faxforagents/mcp](https://github.com/faxforagents/mcp).
 
