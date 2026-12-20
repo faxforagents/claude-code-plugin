@@ -6,6 +6,7 @@ Standard library only.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -37,9 +38,22 @@ def main() -> int:
         problems.append(".mcp.json: the hosted server url must be https://mcp.faxforagents.com/mcp/")
     if "${user_config.FAXFORAGENTS_API_KEY}" not in json.dumps(server):
         problems.append(".mcp.json: the key must come from ${user_config.FAXFORAGENTS_API_KEY}")
-    stdio = load("plugin/alternatives/stdio.mcp.json")["mcpServers"]["faxforagents"]
-    if stdio.get("args") != ["-y", "faxforagents-mcp@0.6.0"]:
-        problems.append("alternatives/stdio.mcp.json: args must be -y faxforagents-mcp@0.6.0")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```json\n(.*?)```", readme, re.S)
+    stdio = [json.loads(b)["mcpServers"]["faxforagents"] for b in blocks if '"command": "npx"' in b]
+    if len(stdio) != 1 or stdio[0].get("args") != ["-y", "faxforagents-mcp@0.6.0"]:
+        problems.append("README.md: one stdio example with args -y faxforagents-mcp@0.6.0")
+    # The directory takes only these file types from an organization that isn't Verified,
+    # and refuses any second file Claude Code can load as settings, a command or an agent.
+    allowed = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"}
+    for path in sorted((ROOT / "plugin").rglob("*")):
+        rel = path.relative_to(ROOT / "plugin").as_posix()
+        if path.is_dir():
+            continue
+        if path.suffix.lower() not in allowed and path.name != "LICENSE":
+            problems.append(f"plugin/{rel}: the directory refuses this file type")
+        if rel.endswith(".mcp.json") and rel != ".mcp.json":
+            problems.append(f"plugin/{rel}: a second MCP config is refused by the directory, show it in README.md")
     skill = ROOT / "plugin" / "skills" / "fax-for-agents" / "SKILL.md"
     if not skill.is_file() or not skill.read_text(encoding="utf-8").startswith("---\nname: fax-for-agents\n"):
         problems.append("plugin/skills/fax-for-agents/SKILL.md is missing or its frontmatter does not start with the name")
